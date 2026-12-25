@@ -52,9 +52,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 10px 
 <section id="help"><h2>遊び方</h2><p>BET（3枚）→ レバー → 3つのボタンで停止。<b>Space</b>キーを押していくか、筐体のボタンを直接クリックします。</p>
 <h3>当たりの流れ</h3>
 <table><tr><th>BIG BONUS</th><td>赤7が揃うと始まる。小役ゲーム30Gと、15枚役が続くJACゲーム3回で約440枚</td></tr><tr><th>REGULAR</th><td>BARが揃うと始まる。JACゲーム1回で約110枚</td></tr><tr><th>AT（アリスティックタイム）</th><td>1セット30G。光ったボタンの順に止めると15枚のベルが揃う。最後のゲームで継続判定</td></tr><tr><th>天井</th><td>999GでAT確定</td></tr></table>
-<h3>図柄</h3><p>青い図柄（宝石・Replay）は再遊技、金の図柄（鐘・星）は15枚、チェリー4枚、スイカ8枚。有効なのは上の3段・5ラインで、4段目は飾りです。</p>
+<h3>図柄</h3><p>青い図柄（宝石・Replay）は再遊技、金の図柄（鐘・星）は15枚、チェリー4枚、スイカ8枚。有効なのは3段・5ラインです。</p>
 <h3>熱さの見分け方</h3>
-<table><tr><th>CHANCEランプ</th><td>点灯すればボーナス確定</td></tr><tr><th>上部パネルの月</th><td>満ちるほど期待大。満月は当たり確定</td></tr><tr><th>予告音・消灯</th><td>リールが消えるほど熱い。3つとも消えたら大チャンス</td></tr><tr><th>オクレ</th><td>レバーを叩いてもリールが回らない。大チャンス</td></tr><tr><th>リールバウンド</th><td>止まったリールが大きく弾む</td></tr><tr><th>テトラリール</th><td>リール自身が動いて7を狙う。揃えば確定</td></tr><tr><th>リーチ目</th><td>7とBARだけが一直線（4段目も含む）に並んだら、ランプより先に当たりが確定している</td></tr></table>
+<table><tr><th>CHANCEランプ</th><td>点灯すればボーナス確定</td></tr><tr><th>上部パネルの月</th><td>満ちるほど期待大。満月は当たり確定</td></tr><tr><th>予告音・消灯</th><td>リールが消えるほど熱い。3つとも消えたら大チャンス</td></tr><tr><th>オクレ</th><td>レバーを叩いてもリールが回らない。大チャンス</td></tr><tr><th>リールバウンド</th><td>止まったリールが大きく弾む</td></tr><tr><th>テトラリール</th><td>リール自身が動いて7を狙う。揃えば確定</td></tr><tr><th>リーチ目</th><td>7とBARだけが一直線に並んだら、ランプより先に当たりが確定している</td></tr></table>
 <h3>技術介入</h3><p>図柄は押した位置から最大4コマ滑ります。BIG中は「JAC IN!」が出たときに右から止めるとJACを先送りでき、小役ゲームを長く取れます（3回目だけ、残り8Gくらいまでが目安）。目押しが苦手なら「目押しアシスト」が合わせます。</p>
 <h3>音楽</h3><p>ベートーヴェン『月光』第1・第3楽章、グレゴリオ聖歌『怒りの日』、『トッカータとフーガ ニ短調』の編曲と、オリジナル曲です。</p></section>
 <section id="conf" hidden><h2>設定</h2>
@@ -156,7 +156,6 @@ const STRIPS = STRIP_TXT.map(s => [...s].map(c => CODE.indexOf(c)));
 
 const RO = { BIG: 1, REG: 2, BELL: 4, REP: 8, MEL: 16, CHE: 32, NAKA: 64, WIT: 128, REACH: 256, JAC: 512 };
 const LINES = [[0, 0, 0], [1, 1, 1], [-1, -1, -1], [1, 0, -1], [-1, 0, 1]]; // 中・上・下・右下がり・右上がり
-const TETRA = [-2, -2, -2];                                              // 4段目（無効ライン。リーチ目だけに使う）
 const GRP = [0, 1, 2, 2, 3, 3, 4, 5, 6], ROLE3 = [RO.BIG, RO.REG, RO.BELL, RO.REP, 0, RO.MEL, RO.WIT];
 
 function makeTable(strips) {
@@ -168,7 +167,6 @@ function makeTable(strips) {
       if (p === q && q === s) { m |= ROLE3[p]; if (p === 3 && x === 0 && y === 0) m |= RO.JAC; }
       else if (p <= 1 && q <= 1 && s <= 1) m |= RO.REACH;                          // 7とBARだけの一直線
     }
-    if (GRP[at(0, a - 2)] <= 1 && GRP[at(1, b - 2)] <= 1 && GRP[at(2, c - 2)] <= 1) m |= RO.REACH; // テトラ目：4段目に7/BARの一直線
     if (at(0, a) === CHE) m |= RO.NAKA;
     if (at(0, a + 1) === CHE || at(0, a - 1) === CHE) m |= RO.CHE;
     t[(a * N + b) * N + c] = m;
@@ -432,7 +430,7 @@ const NONE = {};
 /* ==== 30_cabinet.js ==== */
 // 筐体。元画像の座標(px)をそのまま使って組む：1単位=100px、前面 z=0、台の底 y=0
 const X = px => (px - 330) / 100, Y = py => (1185 - py) / 100, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-const REEL = { xs: [216, 339, 461].map(X), w: 1.12, cy: Y(473.5), hh: .9, pitch: .43, R: 21 * .43 / TAU };
+const REEL = { xs: [216, 339, 461].map(X), w: 1.12, cy: Y(473.5), hh: .9, pitch: .62, R: 21 * .62 / TAU };
 const cnvTex = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const poly = (P, hole) => { const s = hole ? new THREE.Path() : new THREE.Shape(); P.forEach(([x, y], i) => i ? s.lineTo(X(x), Y(y)) : s.moveTo(X(x), Y(y))); s.closePath(); return s; };
 const mir = P => P.map(([x, y]) => [660 - x, y]).reverse();
@@ -609,25 +607,25 @@ class Cabinet {
 }
 
 /* ==== 40_reels.js ==== */
-// リール3本。円筒＋UV送りで回し、露光ぶれと4段×3リールのカラーバックライトをシェーダで再現
+// リール3本。円筒＋UV送りで回し、露光ぶれと3段×3リールのカラーバックライトをシェーダで再現
 const SYM = ['s7', 'bar', 'bell', 'star', 'rep', 'gem', 'che', 'mel', 'wit'], DEL = TAU / N, VMAX = N / .75; // 1周0.75秒＝約80回転/分（実機の上限）
 class Reels {
   constructor(parent, IMGS) {
-    this.t = 0; this.onStop = null; this.expo = 1; this.cell = Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => [1, 1, 1])); this.lvl = [1, 1, 1]; this.rows = [1, 1, 1, .8]; this.fxs = [];
+    this.t = 0; this.onStop = null; this.expo = 1; this.cell = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => [1, 1, 1])); this.lvl = [1, 1, 1]; this.rows = [1, 1, 1]; this.fxs = [];
     this.r = [0, 1, 2].map(i => {
-      const W = 560, C = 190, c = document.createElement('canvas'); c.width = W; c.height = C * N; const g = c.getContext('2d'); g.fillStyle = '#ece7f2'; g.fillRect(0, 0, W, c.height); const e = g.createLinearGradient(0, 0, W, 0); e.addColorStop(0, '#b9b0c8'); e.addColorStop(.045, '#ece7f200'); e.addColorStop(.955, '#ece7f200'); e.addColorStop(1, '#b9b0c8'); g.fillStyle = e; g.fillRect(0, 0, W, c.height);
+      const W = 560, C = 310, c = document.createElement('canvas'); c.width = W; c.height = C * N; const g = c.getContext('2d'); g.fillStyle = '#ece7f2'; g.fillRect(0, 0, W, c.height); const e = g.createLinearGradient(0, 0, W, 0); e.addColorStop(0, '#b9b0c8'); e.addColorStop(.045, '#ece7f200'); e.addColorStop(.955, '#ece7f200'); e.addColorStop(1, '#b9b0c8'); g.fillStyle = e; g.fillRect(0, 0, W, c.height);
       const mk = document.createElement('canvas'); mk.width = W / 2; mk.height = c.height / 2; const h = mk.getContext('2d'); h.fillStyle = '#fff'; h.fillRect(0, 0, mk.width, mk.height); // 図柄部分は光を通しにくい
-      STRIPS[i].forEach((s, k) => { const im = IMGS[SYM[s]], w = im.width * 1.21, hh = Math.min(im.height * 1.06, C - 10), y = c.height - (k + .5) * C; g.save(); g.shadowColor = 'rgba(40,20,60,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.drawImage(im, (W - w) / 2, y - hh / 2, w, hh); g.restore(); const m2 = document.createElement('canvas'); m2.width = w / 2; m2.height = hh / 2; const q = m2.getContext('2d'); q.drawImage(im, 0, 0, w / 2, hh / 2); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#000'; q.fillRect(0, 0, w, hh); h.drawImage(m2, (W - w) / 4, (y - hh / 2) / 2); });
+      STRIPS[i].forEach((s, k) => { const im = IMGS[SYM[s]], z = Math.min(1.62, W * .88 / im.width, C * .84 / im.height), w = im.width * z, hh = im.height * z, y = c.height - (k + .5) * C; g.save(); g.shadowColor = 'rgba(40,20,60,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.drawImage(im, (W - w) / 2, y - hh / 2, w, hh); g.restore(); const m2 = document.createElement('canvas'); m2.width = w / 2; m2.height = hh / 2; const q = m2.getContext('2d'); q.drawImage(im, 0, 0, w / 2, hh / 2); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#000'; q.fillRect(0, 0, w, hh); h.drawImage(m2, (W - w) / 4, (y - hh / 2) / 2); });
       const tx = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
-      const u = { map: { value: tx(c, true) }, msk: { value: tx(mk, false) }, pos: { value: 0 }, blur: { value: 0 }, c: { value: Array.from({ length: 6 }, () => V3(1, 1, 1)) }, amb: { value: 1 }, gl: { value: 1 } };
-      const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: `uniform sampler2D map,msk;uniform float pos,blur,amb,gl;uniform vec3 c[6];varying vec3 vP,vN,vV;
-void main(){float th=atan(vP.y,vP.z),f=th/${DEL.toFixed(6)}-.5;float x=vP.x/${REEL.w.toFixed(3)}+.5;const float dv=1./${N}.;vec2 gx=vec2(dFdx(x),dFdx(f)*dv),gy=vec2(dFdy(x),dFdy(f)*dv);vec3 a=vec3(0.);float mk=0.;
+      const u = { map: { value: tx(c, true) }, msk: { value: tx(mk, false) }, pos: { value: 0 }, blur: { value: 0 }, c: { value: Array.from({ length: 5 }, () => V3(1, 1, 1)) }, amb: { value: 1 }, gl: { value: 1 } };
+      const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: `uniform sampler2D map,msk;uniform float pos,blur,amb,gl;uniform vec3 c[5];varying vec3 vP,vN,vV;
+void main(){float th=atan(vP.y,vP.z),f=th/${DEL.toFixed(6)};float x=vP.x/${REEL.w.toFixed(3)}+.5;const float dv=1./${N}.;vec2 gx=vec2(dFdx(x),dFdx(f)*dv),gy=vec2(dFdy(x),dFdy(f)*dv);vec3 a=vec3(0.);float mk=0.;
  for(int i=0;i<16;i++){float o=(float(i)/15.-.5)*blur;vec2 u=vec2(x,(pos+f+.5+o)*dv);a+=textureGrad(map,u,gx,gy).rgb;mk+=textureGrad(msk,u,gx,gy).r;}a/=16.;mk/=16.;
- float r=2.-f+.0;vec3 L=vec3(0.);float w=0.;for(int i=0;i<6;i++){float d=r-float(i);float k=exp(-d*d*2.6);L+=c[i]*k;w+=k;}L/=max(w,.3); // 段ごとの蛍光管
- float ax=1.-pow(abs(x-.5)*2.,4.)*.35;float ed=smoothstep(2.62,1.75,abs(f+.5));
+ float r=2.-f+.0;vec3 L=vec3(0.);float w=0.;for(int i=0;i<5;i++){float d=r-float(i);float k=exp(-d*d*2.6);L+=c[i]*k;w+=k;}L/=max(w,.3); // 段ごとの蛍光管
+ float ax=1.-pow(abs(x-.5)*2.,4.)*.35;float ed=smoothstep(1.82,1.2,abs(f));
  vec3 lit=a*L*(.62+.75*mk)*ax*1.06;vec3 amb3=a*vec3(.10,.09,.125)*amb;
- vec3 col=(lit+amb3)*mix(.32,1.,ed);col+=L*mk*pow(max(0.,1.-abs(f-1.35)*.9),3.)*.1;
- float hl=exp(-pow((f-1.72)*3.2,2.));col+=vec3(.5,.45,.66)*hl*.10*amb;gl_FragColor=vec4(col,1.);}` });
+ vec3 col=(lit+amb3)*mix(.32,1.,ed);col+=L*mk*pow(max(0.,1.-abs(f-1.28)*1.3),3.)*.1;
+ float hl=exp(-pow((f-1.54)*4.6,2.));col+=vec3(.5,.45,.66)*hl*.10*amb;gl_FragColor=vec4(col,1.);}` });
       const ge = new THREE.CylinderGeometry(REEL.R, REEL.R, REEL.w, 160, 1, true); ge.rotateZ(Math.PI / 2); const o = new THREE.Mesh(ge, m), z = -REEL.R - .1; o.position.set(REEL.xs[i], REEL.cy, z); parent.add(o); for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.TorusGeometry(REEL.R - .01, .022, 8, 140), new THREE.MeshStandardMaterial({ color: '#17131d', roughness: .4, metalness: .7 })); k.rotation.y = Math.PI / 2; k.position.set(REEL.xs[i] + s * REEL.w / 2, REEL.cy, z); parent.add(k); }
       return { u, pos: 0, vel: 0, st: 'stop', t: 0, target: 0, amp: 0, fq: 60, dk: 17, off: 0 };
     });
@@ -656,19 +654,19 @@ void main(){float th=atan(vP.y,vP.z),f=th/${DEL.toFixed(6)}-.5;float x=vP.x/${RE
       else if (r.st === 'script') r.vel = dt ? (r.pos - (r.lp ?? r.pos)) / dt : 0; r.lp = r.pos;
       const j = r.st === 'stop' && r.amp ? r.amp * Math.exp(-r.t * r.dk) * Math.sin(r.t * r.fq) : 0;
       r.u.pos.value = (((r.pos + j) % N) + N) % N; r.u.blur.value = Math.min(1.1, Math.abs(r.vel) * .021 * this.expo);
-      for (let row = 0; row < 4; row++) { const l = this.lvl[i] * this.rows[row]; let c = [l, l, l * 1.03]; for (const f of this.fxs) { const v = f.fn(i, row, f.t, f.t / f.dur); if (v) c = v; } const o = this.cell[i][row]; for (let q = 0; q < 3; q++) o[q] += (c[q] - o[q]) * k; r.u.c.value[row + 1].set(...o); }
-      r.u.c.value[0].copy(r.u.c.value[1]).multiplyScalar(.75); r.u.c.value[5].copy(r.u.c.value[4]).multiplyScalar(.7);
+      for (let row = 0; row < 3; row++) { const l = this.lvl[i] * this.rows[row]; let c = [l, l, l * 1.03]; for (const f of this.fxs) { const v = f.fn(i, row, f.t, f.t / f.dur); if (v) c = v; } const o = this.cell[i][row]; for (let q = 0; q < 3; q++) o[q] += (c[q] - o[q]) * k; r.u.c.value[row + 1].set(...o); }
+      r.u.c.value[0].copy(r.u.c.value[1]).multiplyScalar(.75); r.u.c.value[4].copy(r.u.c.value[3]).multiplyScalar(.7);
     });
   }
 }
-// 段の番号：0=上段 1=中段 2=下段 3=4段目
+// 段の番号：0=上段 1=中段 2=下段
 const w3 = (k, c = [1, 1, 1.04]) => [c[0] * k, c[1] * k, c[2] * k], TETRA_FX = {
   win: (cells, col) => (r, y, t) => cells[r][y] ? w3(1.05 + .75 * (GENTLE.on ? .5 + .5 * Math.sin(t * 8) : (frac(t * 4.5) < .55 ? 1 : 0)), col) : w3(.2),
-  snake: col => (r, y, t) => { const n = Math.floor(t * 18) % 12, k = r % 2 ? r * 4 + 3 - y : r * 4 + y, d = (n - k + 12) % 12; return w3(d < 4 ? 1.7 - d * .4 : .06, col); },
-  rows: (col, v = 9) => (r, y, t) => w3((Math.floor(t * v) % 4) === y ? 1.8 : .08, col), up: (col, v = 9) => (r, y, t) => w3((Math.floor(t * v) % 4) === 3 - y ? 1.8 : .08, col), cols: (col, v = 7) => (r, y, t) => w3((Math.floor(t * v) % 3) === r ? 1.7 : .08, col),
+  snake: col => (r, y, t) => { const n = Math.floor(t * 18) % 9, k = r % 2 ? r * 3 + 2 - y : r * 3 + y, d = (n - k + 9) % 9; return w3(d < 4 ? 1.7 - d * .4 : .06, col); },
+  rows: (col, v = 9) => (r, y, t) => w3((Math.floor(t * v) % 3) === y ? 1.8 : .08, col), up: (col, v = 9) => (r, y, t) => w3((Math.floor(t * v) % 3) === 2 - y ? 1.8 : .08, col), cols: (col, v = 7) => (r, y, t) => w3((Math.floor(t * v) % 3) === r ? 1.7 : .08, col),
   cross: (c1, c2) => (r, y, t) => ((r + y + Math.floor(t * 5)) % 2) ? w3(1.35, c1) : w3(.9, c2), rain: () => (r, y, t) => { const o = { r: 0, g: 0, b: 0 }; hsl(o, y * .16 + r * .1 - t * 1.1, .56, 1.7); return [o.r, o.g, o.b]; },
   pulse: (col, v = 1.2) => (r, y, t) => w3(.12 + 1.25 * Math.exp(-frac(t * v) * 4), col), solid: (col, k = 1) => () => w3(k, col), thunder: () => (r, y, t) => w3(hash(Math.floor(t * 12), r) > .6 ? 1.7 * Math.exp(-frac(t * 12) * 2) : .04, [.9, .85, 1.5]),
-  iris: col => (r, y, t, p) => { const d = Math.hypot((r - 1) * 1.3, y - 1.5) / 2.2; return w3(d < p * 1.4 ? 1.35 : .03, col); },
+  iris: col => (r, y, t, p) => { const d = Math.hypot((r - 1) * 1.3, y - 1) / 1.8; return w3(d < p * 1.4 ? 1.35 : .03, col); },
 };
 /* メダルの剛体シミュレーション */
 class Medals {
@@ -762,7 +760,7 @@ class Director {
     await Promise.all([0, 1, 2].map(i => reels.script(i, reels.r[i].pos - 1.35, .7, 'power1.inOut'))); const T = [0, 1, 2].map(i => seven(i)); // いったん逆に沈む
     lamps.black(0); lamps.fx('fill', 3.4, { c: RGB.magenta }); const hit = (i, last) => { snd.se(last ? 'stopHeavy' : 'dim' + (i + 1)); reels.shake(i, last ? .3 : .22, 30, 7); lamps.fx('ring', .5, { c: last ? RGB.gold : RGB.magenta, y: .6 }); this.cam.kick(.15 + i * .12); };
     const go = [reels.script(0, T[0], 1.0, 'power2.out').then(() => hit(0)), reels.script(1, T[1], 1.75, 'power2.out').then(() => hit(1))]; const near = reels.script(2, T[2] - 1.0, 2.5, 'power3.out'); reels.fx((r, y, t) => { const s = t > [1, 1.75, 9][r]; return y === 1 && s ? w3(1.6, [1.5, .7, .8]) : w3(s ? .25 : .7 + .3 * Math.sin(t * 20 + y), [1, .8, 1.3]); }, 3.4); await Promise.all(go); snd.se('heart'); await near; await sleep(350);
-    if (win) { await reels.script(2, T[2], .28, 'back.in(2)'); hit(2, true); reels.clearFx(); reels.fx(TETRA_FX.win([[0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0]], [1.4, .9, .6]), 1.9); this.announce(m); await sleep(1900); }
+    if (win) { await reels.script(2, T[2], .28, 'back.in(2)'); hit(2, true); reels.clearFx(); reels.fx(TETRA_FX.win([[0, 1, 0], [0, 1, 0], [0, 1, 0]], [1.4, .9, .6]), 1.9); this.announce(m); await sleep(1900); }
     else { snd.se('tick'); reels.shake(2, .12); reels.clearFx(); reels.fx(TETRA_FX.solid([1, .9, 1.1], .1), .5); lamps.black(1, .5); await sleep(450); this.song(m); }
   }
   /* フリーズ */
@@ -789,12 +787,12 @@ class Director {
   }
   async bonus(type, m) {
     const { reels, lamps, cab, fx } = this, big = type === 'BIG'; this.shown = false; cab.chTo = 0; cab.eyeTo = 1; lamps.clear(); lamps.black(0); snd.stop(.02); reels.clearFx(); reels.fx(TETRA_FX.solid([1, 1, 1.05], 0.02), .16); await sleep(140); const len = snd.jingle(big ? 'fbig' : 'freg', big ? 'big' : 'reg'); lamps.setBase(big ? 'bonus' : 'reg'); cab.let.B = big ? 2 : 0; cab.let.R = big ? 0 : 2; cab.phaseTo = 1;
-    const mid = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], c = this.bcells || mid.map(() => [0, 1, 0, 0]); reels.fx(TETRA_FX.win(c, big ? [1.6, .7, .6] : [.7, .9, 1.6]), len * .55); cab.doBurst(big ? 2 : 1.2, big ? [2.2, .9, .8] : [.5, .8, 2.2]); lamps.fx('ring', 1.2, { c: big ? RGB.red : RGB.blue, y: .6, k: 2.4 }); lamps.fx('alt', 1.4, { c: big ? RGB.red : RGB.blue, c2: RGB.gold, delay: .5 }); cab.say(big ? 'ＢＩＧ ＢＯＮＵＳ' : 'ＲＥＧＵＬＡＲ', len, big ? '#ff6060' : '#70b0ff', { blink: 1 }); this.cam.kick(big ? 1 : .6); fx.spark(REEL.xs[1], REEL.cy, .5, big ? 110 : 50, big ? [3, 1.4, .5] : [.7, 1.4, 3], 5.5);
+    const c = this.bcells || [[0, 1, 0], [0, 1, 0], [0, 1, 0]]; reels.fx(TETRA_FX.win(c, big ? [1.6, .7, .6] : [.7, .9, 1.6]), len * .55); cab.doBurst(big ? 2 : 1.2, big ? [2.2, .9, .8] : [.5, .8, 2.2]); lamps.fx('ring', 1.2, { c: big ? RGB.red : RGB.blue, y: .6, k: 2.4 }); lamps.fx('alt', 1.4, { c: big ? RGB.red : RGB.blue, c2: RGB.gold, delay: .5 }); cab.say(big ? 'ＢＩＧ ＢＯＮＵＳ' : 'ＲＥＧＵＬＡＲ', len, big ? '#ff6060' : '#70b0ff', { blink: 1 }); this.cam.kick(big ? 1 : .6); fx.spark(REEL.xs[1], REEL.cy, .5, big ? 110 : 50, big ? [3, 1.4, .5] : [.7, 1.4, 3], 5.5);
     if (big) { fx.petals(5, 55); this.cam.focus('top', 2.4); setTimeout(() => { reels.fx(TETRA_FX.rain(), len * .45); lamps.fx('rainbow', 1.6); cab.doBurst(1.6, [2.4, 1.6, .6]); this.cam.kick(.7); }, len * 560); } await sleep(Math.min(len, 3.9) * 1000); return 0;
   }
   async atStart(m) {
     const { reels, lamps, cab, fx } = this; this.up = !!m.wasFreeze; m.wasFreeze = false; const song = this.up ? 'at2' : 'at'; lamps.clear(); snd.stop(.05); cab.phaseTo = 1; const len = snd.jingle('fat', song); lamps.black(.75); reels.levelAll(.06); cab.say('ARISTIC TIME', len, '#f090ff', { blink: 1 }); this.cam.focus('top', len * .5); const b = 60 / META.fat.bpm; // 怒りの日の7打に合わせて一段ずつ点く
-    for (let i = 0; i < 7; i++) { const y = i % 4; reels.fx(TETRA_FX.solid([1.5, .4, 1.6], .06 + i * .13), .35); lamps.fx('ring', .5, { c: i % 2 ? RGB.magenta : RGB.blue, k: 1.2 + i * .15 }); lamps.black(.75 - i * .1); cab.doBurst(.3 + i * .12, [1.6, .4, 2]); await sleep(b * 1000); }
+    for (let i = 0; i < 7; i++) { reels.fx(TETRA_FX.solid([1.5, .4, 1.6], .06 + i * .13), .35); lamps.fx('ring', .5, { c: i % 2 ? RGB.magenta : RGB.blue, k: 1.2 + i * .15 }); lamps.black(.75 - i * .1); cab.doBurst(.3 + i * .12, [1.6, .4, 2]); await sleep(b * 1000); }
     await sleep(b * 1000); lamps.black(0); cab.let.A = 2; reels.fx(TETRA_FX.snake([1.3, .4, 1.8]), b * 6); lamps.fx('fill', b * 6, { c: RGB.magenta }); await sleep(b * 6000); reels.levelAll(1); reels.fx(TETRA_FX.rain(), 1.6); cab.doBurst(2.2, [2.2, .8, 2.4]); lamps.setBase(this.up ? 'at2' : 'at'); lamps.fx('flash', .4, { c: RGB.white, hz: 3 }); fx.petals(4, 60); fx.spark(0, 9.4, 1, 100, [2.4, .8, 3], 6); this.cam.kick(1); await sleep(b * 1800); return 0;
   }
 }
@@ -849,7 +847,7 @@ async function boot() {
   function onReelStop(i) { const q = G.qs[i]; if (q) { D.onStop(q.k, i, G.g, q.tp); G.qs[i] = null; } if (G.order.length === 3 && reels.r.every(r => r.st === 'stop') && G.phase === 'SPIN') finish(); }
   // 揃った場所（バックライト点滅用）
   function winCells(g, roles) {
-    const c = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; let any = false; const s = G.s, grp = [0, 1, 2, 2, 3, 3, 4, 5, 6]; for (const L of g.jac ? [LINES[0]] : LINES) { const v = L.map((o, r) => grp[at(r, s[r] + o)]); if (v[0] === v[1] && v[1] === v[2] && v[0] !== 4) { L.forEach((o, r) => c[r][1 - o] = 1); any = true; } }
+    const c = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; let any = false; const s = G.s, grp = [0, 1, 2, 2, 3, 3, 4, 5, 6]; for (const L of g.jac ? [LINES[0]] : LINES) { const v = L.map((o, r) => grp[at(r, s[r] + o)]); if (v[0] === v[1] && v[1] === v[2] && v[0] !== 4) { L.forEach((o, r) => c[r][1 - o] = 1); any = true; } }
     if (!any && roles & (RO.CHE | RO.NAKA)) for (const o of [-1, 0, 1]) if (at(0, s[0] + o) === CHE) c[0][1 - o] = any = 1; return any ? c : null;
   }
   async function finish() {
@@ -893,7 +891,7 @@ async function boot() {
     if (G.auto && started && !G.busy && G.t > G.act) { if (G.phase === 'SPIN') { if (reels.ready) next(); } else if (G.phase === 'IDLE' || G.phase === 'BET') lever(); }
     lamps.update(dt, snd.beat(G.t)); reels.update(dt); medals.update(dt); fx.update(dt); for (let i = 0; i < 3; i++) G.down[i] = Math.max(0, G.down[i] - dt); snd.spinning(reels.r.filter(r => r.st === 'run' || r.st === 'up').length);
     const g = G.g, spin = G.phase === 'SPIN', nx = spin && g && g.navi && D.okOrder ? g.order[G.order.length] : -1, idle = G.phase === 'IDLE', b = m.bb; if (['at', 'at2', 'bonus', 'jac'].includes(lamps.base) && Math.random() < dt * 9) fx.dust(lamps.base[0] === 'a' ? [1.4, .5, 2] : [2, 1.1, .4]);
-    reels.rows = b && b.jac && G.g && G.g.jac ? [.09, 1.1, .09, .05] : [1, 1, 1, .8]; const n = idle ? 0 : G.bet; cab.segs(G.credit, b ? (b.jac ? b.jac.g : b.g) : m.at ? Math.max(0, m.at.g) : '', G.pay || '', { b1: n >= 1, b2: n >= 2, b3: n >= 3, ins: idle && !G.busy, rep: G.phase !== 'IDLE' && (m.replay || g && g.wasReplay), start: G.phase === 'BET' && !G.busy, wait: G.waiting && (G.t * 8 | 0) % 2 === 0 });
+    reels.rows = b && b.jac && G.g && G.g.jac ? [.09, 1.1, .09] : [1, 1, 1]; const n = idle ? 0 : G.bet; cab.segs(G.credit, b ? (b.jac ? b.jac.g : b.g) : m.at ? Math.max(0, m.at.g) : '', G.pay || '', { b1: n >= 1, b2: n >= 2, b3: n >= 3, ins: idle && !G.busy, rep: G.phase !== 'IDLE' && (m.replay || g && g.wasReplay), start: G.phase === 'BET' && !G.busy, wait: G.waiting && (G.t * 8 | 0) % 2 === 0 });
     cab.update(dt, { spin, can: G.press.map(p => !p && reels.ready), press: G.down, next: nx, navi: spin && !!(g && g.navi), canBet: idle && !G.busy, ball: D.shown ? .5 + .4 * Math.sin(G.t * 5) : 0, glow: (reels.lvl[0] + reels.lvl[1] + reels.lvl[2]) / 3 });
     cab.nb.forEach(q => { const k = .32 + .04 * Math.sin(G.t * 1.3 + q.p) + (Math.sin(G.t * .37 + q.p * 3) > .94 ? .12 * Math.sin(G.t * 9) ** 2 : 0); q.mt.color.setRGB(k, k, k * 1.08); });
     for (const r of reels.r) r.u.amb.value = 1 - .75 * lamps.dark;
